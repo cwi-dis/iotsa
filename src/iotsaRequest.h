@@ -4,6 +4,22 @@
 #include "iotsaApi.h"
 #include "iotsaConfigFile.h"
 
+// How the last IotsaRequest::send() went, to find out why a request fails on a
+// device without a serial console. Holds no URL, credentials or reply body.
+struct IotsaRequestResult {
+  bool valid = false;           // false: no request sent yet
+  int httpCode = 0;             // HTTP status, or HTTPClient's error (negative); 0: not sent, bad URL
+  int tlsError = 0;             // BearSSL's (ESP8266; -1000: out of memory) or mbedTLS's (ESP32) error, 0: none
+  String tlsErrorText;
+  int8_t smallTlsBuffers = -1;  // ESP8266: 1 the server accepts them, 0 it doesn't (or the probe failed), -1 not probed
+  uint32_t freeHeapBefore = 0;
+  uint32_t maxBlockBefore = 0;  // largest free block
+  uint32_t freeHeapAfter = 0;   // after the reply or the error, with the connection's memory still in use
+  uint32_t maxBlockAfter = 0;
+  uint32_t durationMillis = 0;
+  uint32_t systemTime = 0;      // at the start: BearSSL checks certificate dates
+};
+
 class IotsaRequest : public IotsaApiModObject {
 public:
   IotsaRequest() : url(""), sslInfo(""), credentials(""), token("") {}
@@ -17,6 +33,12 @@ public:
   // asynchronous variant (start the request, callbacks for reply and error),
   // which doesn't exist yet (cwi-dis/iotsa#279).
   bool send(const char *query=NULL, String *responseBody=NULL);
+  // Adds how the last send() went to reply, for a module's getHandler().
+  // Nothing if there was none.
+  void showLastResult(JsonObject reply);
+  // Why the last send() failed, in one line for people. "" if it didn't.
+  String lastError();
+  IotsaRequestResult lastResult;
   bool configLoad(IotsaConfigFileLoad& cf, const String& f_name) override;
   void configSave(IotsaConfigFileSave& cf, const String& f_name) override;
   // Credentials, token and the root CA are write-only: redacted when set,

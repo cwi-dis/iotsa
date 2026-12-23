@@ -9,6 +9,14 @@
 
 #define SSL_INFO_NAME "rootCA"
 
+static uint32_t _maxFreeBlock() {
+#ifdef ESP32
+  return ESP.getMaxAllocHeap();
+#else
+  return ESP.getMaxFreeBlockSize();
+#endif
+}
+
 #ifndef ESP32
 // BearSSL::WiFiClientSecure defaults to a 16KB receive buffer, which alone
 // can exceed all the free heap available on ESP8266 for many real-world
@@ -30,6 +38,12 @@ static String _hostFromUrl(const String &url) {
 
 bool IotsaRequest::send(const char *query, String *responseBody) {
   bool rv = true;
+  uint32_t startMillis = millis();
+  lastResult = IotsaRequestResult();
+  lastResult.valid = true;
+  lastResult.systemTime = time(NULL);
+  lastResult.freeHeapBefore = ESP.getFreeHeap();
+  lastResult.maxBlockBefore = _maxFreeBlock();
   WiFiClient client;
 #ifdef ESP32
   WiFiClientSecure secureClient;
@@ -65,8 +79,11 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
         String host = _hostFromUrl(_url);
         if (BearSSL::WiFiClientSecure::probeMaxFragmentLength(host, 443, fragLen)) {
           secureClientPtr->setBufferSizes(fragLen, fragLen);
+          lastResult.smallTlsBuffers = 1;
+        } else {
+          lastResult.smallTlsBuffers = 0;
         }
-        // else: server doesn't support that fragment length, leave the
+        // If not: server doesn't support that fragment length, leave the
         // library default (16KB receive / 512B transmit) in place.
       }
 
@@ -77,6 +94,7 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
     }
     if (!rv) {
       IOTSA_LOG("iotsaRequest", "GET %s -> begin failed", _url.c_str());
+      lastResult.durationMillis = millis() - startMillis;
 #ifndef ESP32
       if (secureClientPtr) delete secureClientPtr;
       if (trustAnchorPtr) delete trustAnchorPtr;
@@ -94,6 +112,22 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
       http.addHeader("Authorization", "Basic " + cred64);
     }
     int code = http.GET();
+    lastResult.httpCode = code;
+    lastResult.freeHeapAfter = ESP.getFreeHeap();
+    lastResult.maxBlockAfter = _maxFreeBlock();
+    if (code < 0 && _url.startsWith("https:")) {
+      // Before http.end(), which discards the TLS state.
+      char text[128] = "";
+#ifdef ESP32
+      lastResult.tlsError = secureClient.lastError(text, sizeof(text));
+#else
+      lastResult.tlsError = secureClientPtr->getLastSSLError(text, sizeof(text));
+#endif
+      if (lastResult.tlsError != 0) {
+        lastResult.tlsErrorText = text;
+        IOTSA_LOG("iotsaRequest", "TLS error %d: %s", lastResult.tlsError, text);
+      }
+    }
     if (code < 0) {
       // No HTTP status: the connection failed ("connection refused").
       IOTSA_LOG("iotsaRequest", "GET %s -> %s", _url.c_str(), HTTPClient::errorToString(code).c_str());
@@ -109,11 +143,40 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
     }
     http.end();
   }
+  lastResult.durationMillis = millis() - startMillis;
 #ifndef ESP32
   if (secureClientPtr) delete secureClientPtr;
   if (trustAnchorPtr) delete trustAnchorPtr;
 #endif
   return rv;
+}
+
+String IotsaRequest::lastError() {
+  if (!lastResult.valid) return "";
+  int code = lastResult.httpCode;
+  if (code == 0) return "bad URL";
+  if (code >= 200 && code <= 299) return "";
+  if (code > 0) return "HTTP status " + String(code);
+  String rv = HTTPClient::errorToString(code);
+  if (lastResult.tlsError != 0) rv += ", TLS error " + String(lastResult.tlsError) + ": " + lastResult.tlsErrorText;
+  return rv;
+}
+
+void IotsaRequest::showLastResult(JsonObject reply) {
+  if (!lastResult.valid) return;
+  reply["httpCode"] = lastResult.httpCode;
+  if (lastResult.httpCode < 0) reply["httpError"] = HTTPClient::errorToString(lastResult.httpCode);
+  if (lastResult.tlsError != 0) {
+    reply["tlsError"] = lastResult.tlsError;
+    reply["tlsErrorText"] = lastResult.tlsErrorText;
+  }
+  if (lastResult.smallTlsBuffers >= 0) reply["smallTlsBuffers"] = lastResult.smallTlsBuffers == 1;
+  reply["freeHeapBefore"] = lastResult.freeHeapBefore;
+  reply["maxBlockBefore"] = lastResult.maxBlockBefore;
+  reply["freeHeapAfter"] = lastResult.freeHeapAfter;
+  reply["maxBlockAfter"] = lastResult.maxBlockAfter;
+  reply["durationMillis"] = lastResult.durationMillis;
+  reply["systemTime"] = lastResult.systemTime;
 }
 
 bool IotsaRequest::configLoad(IotsaConfigFileLoad& cf, const String& f_name) {

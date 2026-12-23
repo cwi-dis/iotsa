@@ -751,6 +751,8 @@ Allows over-the-air reprogramming of a iotsa server. Created automatically whene
 
 Allows issuing of _http_ and _https_ requests. Carrying username/password credentials and tokens is possible. This is not a complete module in itself, but provides the building blocks to allow other modules to easily add the ability to send (configurable) web requests.
 
+To find out why a request fails on a device without a serial console, a module can call `showLastResult()` in its `getHandler()`: it adds the HTTP and TLS errors, the free memory and the duration of the last request to the reply. `lastError()` gives the reason as one line of text, for a web page.
+
 ### iotsaUser.h
 
 An authentication module (_IotsaAuthMod_) that stores usernames, passwords and
