@@ -20,20 +20,38 @@ static uint32_t _maxFreeBlock() {
 #ifndef ESP32
 // BearSSL::WiFiClientSecure defaults to a 16KB receive buffer, which alone
 // can exceed all the free heap available on ESP8266 for many real-world
-// requests (see cwi-dis/iotsa#198). Extract just the host from a URL so we
-// can probe whether the server supports a much smaller max fragment length
-// (MFLN) before committing to shrinking the buffers -- if it doesn't, we
-// fall back to the library default rather than risk a broken connection.
-static String _hostFromUrl(const String &url) {
-  int start = url.indexOf("://");
-  start = (start < 0) ? 0 : start + 3;
-  int end = url.indexOf('/', start);
-  if (end < 0) end = url.length();
-  String hostPort = url.substring(start, end);
-  int colon = hostPort.indexOf(':');
-  if (colon >= 0) hostPort = hostPort.substring(0, colon);
-  return hostPort;
-}
+// requests (see cwi-dis/iotsa#198). So first connect with small buffers, asking
+// the server for a max fragment length (MFLN) that fits them, and only if it
+// doesn't agree connect again with the library's default. This is all before
+// HTTPClient sends the request, so the request is never sent twice.
+//
+// Not with probeMaxFragmentLength(): that doesn't send the server's name (SNI),
+// and a server that needs it then seems not to support MFLN (cwi-dis/iotsa#326).
+class SmallBufferClient : public BearSSL::WiFiClientSecure {
+public:
+  using BearSSL::WiFiClientSecure::connect;
+  int connect(const char *name, uint16_t port) override {
+    setBufferSizes(512, 512);
+    int ok = BearSSL::WiFiClientSecure::connect(name, port);
+    if (ok && getMFLNStatus()) {
+      smallBuffers = 1;
+      return ok;
+    }
+    if (!ok) {
+      // Larger buffers only help if the server sent more than fits, or refused
+      // the request for small fragments. Not for a bad certificate or no network.
+      char text[32] = "";
+      int err = getLastSSLError(text, sizeof(text));
+      bool refused = strncmp_P(text, PSTR("SSL received fatal alert"), 24) == 0;
+      if (err != BR_ERR_TOO_LARGE && !refused) return ok;
+    }
+    smallBuffers = 0;
+    stop();
+    setBufferSizes(16384, 512);
+    return BearSSL::WiFiClientSecure::connect(name, port);
+  }
+  int8_t smallBuffers = -1;  // as IotsaRequestResult::smallTlsBuffers
+};
 #endif
 
 bool IotsaRequest::send(const char *query, String *responseBody) {
@@ -48,7 +66,7 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
 #ifdef ESP32
   WiFiClientSecure secureClient;
 #else
-  BearSSL::WiFiClientSecure *secureClientPtr = NULL;
+  SmallBufferClient *secureClientPtr = NULL;
   BearSSL::X509List *trustAnchorPtr = NULL;
 #endif
   String _url = url;
@@ -71,22 +89,9 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
       secureClient.setCACert(sslInfo.c_str());
       rv = http.begin(secureClient, _url);
 #else
-      secureClientPtr = new BearSSL::WiFiClientSecure();
+      secureClientPtr = new SmallBufferClient();
       trustAnchorPtr = new BearSSL::X509List(sslInfo.c_str());
       secureClientPtr->setTrustAnchors(trustAnchorPtr);
-      {
-        const uint16_t fragLen = 512;
-        String host = _hostFromUrl(_url);
-        if (BearSSL::WiFiClientSecure::probeMaxFragmentLength(host, 443, fragLen)) {
-          secureClientPtr->setBufferSizes(fragLen, fragLen);
-          lastResult.smallTlsBuffers = 1;
-        } else {
-          lastResult.smallTlsBuffers = 0;
-        }
-        // If not: server doesn't support that fragment length, leave the
-        // library default (16KB receive / 512B transmit) in place.
-      }
-
       rv = http.begin(*secureClientPtr, _url);
 #endif
     } else {
@@ -115,6 +120,9 @@ bool IotsaRequest::send(const char *query, String *responseBody) {
     lastResult.httpCode = code;
     lastResult.freeHeapAfter = ESP.getFreeHeap();
     lastResult.maxBlockAfter = _maxFreeBlock();
+#ifndef ESP32
+    if (secureClientPtr) lastResult.smallTlsBuffers = secureClientPtr->smallBuffers;
+#endif
     if (code < 0 && _url.startsWith("https:")) {
       // Before http.end(), which discards the TLS state.
       char text[128] = "";

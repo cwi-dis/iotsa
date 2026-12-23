@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- ESP8266: https requests to servers that need the server name (SNI) ran out of memory (#326)
 - Timers survive `millis()` wrapping after 49.7 days of uptime; the mode countdown no longer shows ~4294967 s at expiry (#235)
 - Config values with a newline (a PEM root CA) were cut off at the first newline; values are now escaped in the file. An existing value with a literal `\\` or `\n` reads back changed once (#197)
 - Web page forms are always POST: over HTTPS a form with more than a few fields failed with 431 (#305)

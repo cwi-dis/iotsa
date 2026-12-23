@@ -11,7 +11,7 @@ struct IotsaRequestResult {
   int httpCode = 0;             // HTTP status, or HTTPClient's error (negative); 0: not sent, bad URL
   int tlsError = 0;             // BearSSL's (ESP8266; -1000: out of memory) or mbedTLS's (ESP32) error, 0: none
   String tlsErrorText;
-  int8_t smallTlsBuffers = -1;  // ESP8266: 1 the server accepts them, 0 it doesn't (or the probe failed), -1 not probed
+  int8_t smallTlsBuffers = -1;  // ESP8266: 1 the server agreed to them, 0 it didn't and large ones were tried, -1 not known
   uint32_t freeHeapBefore = 0;
   uint32_t maxBlockBefore = 0;  // largest free block
   uint32_t freeHeapAfter = 0;   // after the reply or the error, with the connection's memory still in use
