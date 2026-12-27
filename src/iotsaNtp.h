@@ -17,6 +17,7 @@ public:
   String info() override;
 #endif
 
+  bool timeIsSet();         // false until something (NTP, an RTC) has set the system clock
   unsigned long utcTime();  // Seconds since 1-Jan-1970, UTC (unix time)
   int localSeconds();
   int localMinutes();

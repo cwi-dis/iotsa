@@ -40,6 +40,12 @@ void IotsaNtpMod::loop() {
   }
 }
 
+bool IotsaNtpMod::timeIsSet()
+{
+  // Without a time the system clock starts at 0, 1-Jan-1970.
+  return time(NULL) >= 366*24*3600L;
+}
+
 unsigned long IotsaNtpMod::utcTime()
 {
   return time(NULL);
