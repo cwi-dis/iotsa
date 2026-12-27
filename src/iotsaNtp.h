@@ -28,6 +28,7 @@ public:
   String ntpServer;
 protected:
   String tzDescription;
+  bool haveSynced = false;  // since the last parseTimezone()
   void parseTimezone(const String& newDesc);
   void configLoad() override;
   void configSave() override;

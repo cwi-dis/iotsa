@@ -2,8 +2,23 @@
 #include "iotsaConfigFile.h"
 #include <time.h>
 #include <stdlib.h>
+#ifdef ESP32
+#include <esp_sntp.h>
+#else
+#include <coredecls.h>
+#endif
+
+// Set by the platform's SNTP client, outside loop() (on ESP32 in another task),
+// so the callback only sets this and loop() does the logging.
+static volatile bool s_synced = false;
 
 void IotsaNtpMod::setup() {
+#ifdef ESP32
+  sntp_set_time_sync_notification_cb([](struct timeval *) { s_synced = true; });
+#else
+  // Also called when something else sets the clock (IotsaRtcMod).
+  settimeofday_cb([](bool fromSntp) { if (fromSntp) s_synced = true; });
+#endif
   configLoad();
 }
 
@@ -13,8 +28,16 @@ void IotsaNtpMod::lateSetup() {
 }
 
 void IotsaNtpMod::loop() {
-  // Nothing to do: the platform's SNTP client (started by parseTimezone())
-  // runs on its own.
+  // The platform's SNTP client (started by parseTimezone()) runs on its own,
+  // here we only report it.
+  if (!s_synced) return;
+  s_synced = false;
+  if (!haveSynced) {
+    haveSynced = true;
+    IOTSA_LOG("iotsaNtp", "time synchronized with %s: %s, %u s after boot", ntpServer.c_str(), isoTime().c_str(), (unsigned)(millis() / 1000));
+  } else {
+    IOTSA_LOG_DEBUG("iotsaNtp", "time synchronized again: %s", isoTime().c_str());
+  }
 }
 
 unsigned long IotsaNtpMod::utcTime()
@@ -70,6 +93,7 @@ String IotsaNtpMod::isoTime()
 // current server.
 void IotsaNtpMod::parseTimezone(const String& newDesc) {
   tzDescription = newDesc;
+  haveSynced = false;  // the server may be another one: report its first sync too
 #ifdef ESP8266
   configTime(newDesc.c_str(), ntpServer.c_str());
 #else
