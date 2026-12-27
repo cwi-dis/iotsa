@@ -156,6 +156,25 @@
       "status": "supported",
       "notes": "The in-progress P1-port-powered iotsaSmartMeter build targets this (cwi-dis/iotsaSmartMeter#1). Status LED: plain blue LED on GPIO8, active-low (confirmed on blecontrol, cwi-dis/iotsa#272); rather dim next to the red power LED. A variant with a NeoPixel reportedly exists but has not been seen."
     },
+    "esp32c3devkitlipo_revc": {
+      "pio_board": "esp32-c3-devkitm-1",
+      "fqbn": null,
+      "family": "esp32",
+      "trait": "_esp32c3_nativeusb",
+      "build_flags": ["-DIOTSA_PIN_LED=8", "-DIOTSA_LED_ACTIVE_LOW"],
+      "mcu": "esp32c3",
+      "partitions": "min_spiffs.csv",
+      "flash_size": "4MB",
+      "display_name": "Olimex ESP32-C3-DevKit-Lipo rev C",
+      "description": "ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash.",
+      "chip": "ESP32-C3 (RISC-V single-core)",
+      "reference": "https://github.com/OLIMEX/ESP32-C3-DevKit-Lipo",
+      "provenance": "off-the-shelf",
+      "best_example": null,
+      "constraints": "All ESP32-C3 limits (no PCNT / touch / deep-sleep wakeup).",
+      "status": "experimental",
+      "notes": "Being compared with lolin32. Voltage sensing needs solder jumpers closed: BAT_PWR_E1 and BAT_SENS_E1 for the battery, PWR_SENS_E1 for USB power. Rev C has the battery on GPIO5, which is on ADC2 and can't be read (ESP32-C3 hardware erratum, the Espressif driver refuses ADC2): also link IO5 to IO4 (neighbouring header pins 8 and 7) and use GPIO4 as the battery pin. USB power is on GPIO1. Rev D swaps GPIO1 and GPIO5, so it needs its own entry. GPIO2, GPIO8 and GPIO9 are strapping pins. Status LED: plain green LED on GPIO8, active-low (from the schematic)."
+    },
     "crowpanel128": {
       "pio_board": "esp32-c3-devkitm-1",
       "fqbn": null,

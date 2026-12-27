@@ -23,6 +23,7 @@ file. Processor/USB-wiring *traits* are one layer down, hand-authored in
 | [`esp32c3devkit`](#esp32c3devkit) | ESP32-C3 (RISC-V single-core) | supported | Reference ESP32-C3 devkit, external USB-serial chip. |
 | [`esp32c3lcd`](#esp32c3lcd) | ESP32-C3 (RISC-V single-core) | experimental | ESP32-C3 with an attached LCD and only 2 MB flash. |
 | [`esp32c3supermini`](#esp32c3supermini) | ESP32-C3 (RISC-V single-core) | supported | Tiny cheap ESP32-C3 board, native USB-Serial/JTAG, 4 MB flash. |
+| [`esp32c3devkitlipo_revc`](#esp32c3devkitlipo_revc) | ESP32-C3 (RISC-V single-core) | experimental | ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash. |
 | [`crowpanel128`](#crowpanel128) | ESP32-C3 (RISC-V single-core) | supported | ESP32-C3 with a built-in 1.28" round IPS LCD (GC9A01). |
 | [`esp32s3supermini`](#esp32s3supermini) | ESP32-S3 (Xtensa dual-core) + 2 MB PSRAM | supported | Tiny cheap ESP32-S3 board, native USB-Serial/JTAG, 4 MB flash + 2 MB PSRAM. |
 
@@ -151,6 +152,20 @@ Tiny cheap ESP32-C3 board, native USB-Serial/JTAG, 4 MB flash.
 - **Reference:** [https://www.espboards.dev/esp32/esp32-c3-super-mini/](https://www.espboards.dev/esp32/esp32-c3-super-mini/)
 - **Example:** examples/Blink
 - **Notes:** The in-progress P1-port-powered iotsaSmartMeter build targets this (cwi-dis/iotsaSmartMeter#1). Status LED: plain blue LED on GPIO8, active-low (confirmed on blecontrol, cwi-dis/iotsa#272); rather dim next to the red power LED. A variant with a NeoPixel reportedly exists but has not been seen.
+
+### <a id="esp32c3devkitlipo_revc"></a>`esp32c3devkitlipo_revc` — Olimex ESP32-C3-DevKit-Lipo rev C
+
+ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash.
+
+- **Chip:** ESP32-C3 (RISC-V single-core)
+- **Status:** experimental
+- **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
+- **Build:** partitions `min_spiffs.csv`, flash 4MB, build flags `-DIOTSA_PIN_LED=8 -DIOTSA_LED_ACTIVE_LOW`
+- **Provenance:** off-the-shelf
+- **Constraints:** All ESP32-C3 limits (no PCNT / touch / deep-sleep wakeup).
+- **Reference:** [https://github.com/OLIMEX/ESP32-C3-DevKit-Lipo](https://github.com/OLIMEX/ESP32-C3-DevKit-Lipo)
+- **Example:** —
+- **Notes:** Being compared with lolin32. Voltage sensing needs solder jumpers closed: BAT_PWR_E1 and BAT_SENS_E1 for the battery, PWR_SENS_E1 for USB power. Rev C has the battery on GPIO5, which is on ADC2 and can't be read (ESP32-C3 hardware erratum, the Espressif driver refuses ADC2): also link IO5 to IO4 (neighbouring header pins 8 and 7) and use GPIO4 as the battery pin. USB power is on GPIO1. Rev D swaps GPIO1 and GPIO5, so it needs its own entry. GPIO2, GPIO8 and GPIO9 are strapping pins. Status LED: plain green LED on GPIO8, active-low (from the schematic).
 
 ### <a id="crowpanel128"></a>`crowpanel128` — Elecrow CrowPanel 1.28" round LCD
 
