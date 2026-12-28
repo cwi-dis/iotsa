@@ -7,6 +7,7 @@ void IotsaFilesUploadMod::setup() {
 }
 
 static File _uploadFile;
+static String _uploadPath;
 static bool _uploadOK;
 
 void
@@ -14,13 +15,13 @@ IotsaFilesUploadMod::uploadHandler() {
   HTTPUpload& upload = app.server->upload();
   _uploadOK = false;
   if(upload.status == UPLOAD_FILE_START){
-    String _uploadfilename = "/data/" + upload.filename;
-    IOTSA_LOG("iotsaFilesUpload", "uploading %s", _uploadfilename.c_str());
-    if(IOTSA_FS.exists(_uploadfilename)) IOTSA_FS.remove(_uploadfilename);
+    _uploadPath = "/data/" + upload.filename;
+    IOTSA_LOG("iotsaFilesUpload", "uploading %s", _uploadPath.c_str());
+    if(IOTSA_FS.exists(_uploadPath)) IOTSA_FS.remove(_uploadPath);
 #ifndef IOTSA_FS_OPEN_2_ARGS
-    _uploadFile = IOTSA_FS.open(_uploadfilename, "w", true);
+    _uploadFile = IOTSA_FS.open(_uploadPath, "w", true);
 #else
-    _uploadFile = IOTSA_FS.open(_uploadfilename, "w");
+    _uploadFile = IOTSA_FS.open(_uploadPath, "w");
 #endif
     //DBG_OUTPUT_PORT.print("Upload: START, filename: "); DBG_OUTPUT_PORT.println(upload.filename);
   } else if(upload.status == UPLOAD_FILE_WRITE){
@@ -32,6 +33,13 @@ IotsaFilesUploadMod::uploadHandler() {
         _uploadOK = true;
     }
     //DBG_OUTPUT_PORT.print("Upload: END, Size: "); DBG_OUTPUT_PORT.println(upload.totalSize);
+  } else if(upload.status == UPLOAD_FILE_ABORTED){
+    // The client went away. Don't keep the file open, or keep half a file
+    IOTSA_LOG("iotsaFilesUpload", "upload of %s aborted", _uploadPath.c_str());
+    if(_uploadFile) {
+        _uploadFile.close();
+        IOTSA_FS.remove(_uploadPath);
+    }
   }
 }
 
