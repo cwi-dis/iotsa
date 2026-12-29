@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ESP32 builds use Arduino core 4 (`espressif32@9.0.0`); applications need `lib_ldf_mode = deep` instead of `deep+` (#327)
+- Experimental support for the ESP32-C6 (#196, #327)
 - Triggers: `addTrigger("ring", handler)` gives a module a plain URL for curl or another device; the Ringer example rings on `/ring?alarm=20`, so Button and Ringer make a doorbell again (#183)
 - LedBattery example: the Led example on a battery, with sleep and configuration mode over BLE; Led itself is now only about the LED (#183)
 - Blink example: Arduino's Blink without `delay()`, interval settable over web and REST (#183)

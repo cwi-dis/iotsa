@@ -26,6 +26,9 @@
       "board": "vanilla_esp32c3"
     },
     {
+      "board": "vanilla_esp32c6"
+    },
+    {
       "board": "lolin32",
       "_note": "Jack's bench device for the #106 WiFi-controller work."
     }

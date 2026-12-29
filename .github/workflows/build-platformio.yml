@@ -159,7 +159,7 @@ jobs:
         if [ -n "$EXTRA_LIB_DEPS" ]; then
           EXTRA_OPTS+=(--project-option="lib_deps=$EXTRA_LIB_DEPS")
         fi
-        pio ci --lib="." --project-option="lib_ldf_mode=deep+" --project-option="lib_compat_mode=strict" "${EXTRA_OPTS[@]}" --board="$PIO_BOARD" --keep-build-dir --build-dir /tmp/pio-build
+        pio ci --lib="." --project-option="lib_ldf_mode=deep" --project-option="lib_compat_mode=strict" "${EXTRA_OPTS[@]}" --board="$PIO_BOARD" --keep-build-dir --build-dir /tmp/pio-build
       env:
         PLATFORMIO_CI_SRC: ${{ matrix.source }}
         PLATFORMIO_BUILD_FLAGS: ${{ matrix.build_flags }}

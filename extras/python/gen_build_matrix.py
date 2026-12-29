@@ -38,6 +38,8 @@ TRAIT_BUILD_FLAGS = {
                             "-DIOTSA_SERIAL_SPEED=460800", "-DIOTSA_DELAY_ON_BOOT=3"],
     "_esp32s3_nativeusb": [_NIMBLE_STACK, _HTTPS_LOGLEVEL, "-DESP32S3", "-DARDUINO_USB_MODE=1", "-DARDUINO_USB_CDC_ON_BOOT=1",
                             "-DIOTSA_SERIAL_SPEED=460800", "-DIOTSA_DELAY_ON_BOOT=3"],
+    "_esp32c6_nativeusb": [_NIMBLE_STACK, _HTTPS_LOGLEVEL, "-DESP32C6", "-DARDUINO_USB_MODE=1", "-DARDUINO_USB_CDC_ON_BOOT=1",
+                            "-DIOTSA_SERIAL_SPEED=460800", "-DIOTSA_DELAY_ON_BOOT=3"],
 }
 
 # Per chip family, the pinned PlatformIO platform, for emit_standalone_ini (no
@@ -45,7 +47,7 @@ TRAIT_BUILD_FLAGS = {
 # iotsa-board-traits.ini's [_esp8266] / [_esp32_allvariants] by hand (#269).
 FAMILY_PLATFORM = {
     "esp8266": "espressif8266@4.0",
-    "esp32": "espressif32@7.1.3",
+    "esp32": "espressif32@9.0.0",
 }
 
 # Layer 2 (boards we use) and layer 1 (vanilla_* role aliases) are authored in
@@ -418,7 +420,7 @@ def emit_standalone_ini(entries, target_dir, out):
     out.write(f"default_envs = {env_names[0]}\n\n")
     out.write("[common]\n")
     out.write("framework = arduino\n")
-    out.write("lib_ldf_mode = deep+\n")
+    out.write("lib_ldf_mode = deep\n")
     out.write("lib_compat_mode = strict\n")
     out.write(f"lib_deps = {iotsa_lib_deps(target_dir)}\n")
     out.write("monitor_speed = 115200\n\n")

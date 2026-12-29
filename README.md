@@ -46,7 +46,7 @@ generated from [`iotsa-board.json`](iotsa-board.json).
 | ESP32-C3 (RISC-V) | 4 MB (devkit, supermini): OTA works with `min_spiffs.csv`. LCD board variant has 2 MB and is very tightly constrained. | **Supported** | Tested in CI (esp32-c3-devkitm-1). Limitations: no analog voltage reading, no deep-sleep wakeup, no rotary encoder (no PCNT), no touch. WiFi power reduction defaults on as a hardware workaround. |
 | ESP8266 / ESP-12 | 4 MB. OTA works. | **Supported** | Tested in CI (nodemcuv2). Used by the iotsa board. No BLE. HTTPS not recommended, see below. |
 | ESP32-S3 | 4 MB flash + 2 MB embedded PSRAM (SuperMini clone). OTA works with `min_spiffs.csv`. | **Supported** | Tested in CI (esp32s3supermini). BLE confirmed working, including BLE/HPS-only (no WiFi) operation. Native USB via USB-Serial/JTAG (`esp32s3jtag`); USB-OTG/TinyUSB not yet implemented. Cheap SuperMini clone boards can have WiFi-reliability issues (runs hot, drops WiFi intermittently) even with `wifiPowerReduction` enabled — not fully resolved, see #194. |
-| ESP32-C6 | 4 MB. OTA likely works. | **Untested** | RISC-V like C3, adds WiFi 6 and Bluetooth 5.3. Likely similar to C3 — _feedback welcome_. |
+| ESP32-C6 (RISC-V) | 4 MB. OTA not tested yet. | **Experimental** | Built in CI (esp32-c6-devkitm-1, through its native USB). Web, HTTPS and BLE server work; sleep not tested yet. All C6 boards get the same default hostname, see #331. |
 | ESP32-S2 | 4 MB. OTA likely works. | **Untested** | No Bluetooth; BLE-dependent features will not work. _Feedback welcome on what does work._ |
 | ESP32-H2 | — | **Not supported** | No WiFi. Not a viable target. |
 
@@ -103,7 +103,7 @@ self-contained -- so spell out `platform`, `board`, and any `build_flags` /
 ```ini
 [env:quicktest]
 extends = common
-platform = espressif32@7.1.3
+platform = espressif32@9.0.0
 board_build.filesystem = littlefs
 board = esp32-c3-devkitm-1
 build_flags = -DESP32C3 -DWITH_ROUNDLCD_DISPLAY
