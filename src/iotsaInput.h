@@ -9,7 +9,7 @@
 // build config, unlike IOTSA_WITH_xxx/IOTSA_HAS_xxx (see cwi-dis/iotsa#205). Scoped
 // to this module (not a top-level IOTSA_HAS_xxx) since nothing outside iotsaInput.*
 // tests them.
-#if ESP32
+#ifdef ESP32 // not #if: Arduino core 4 defines it as ESP32, which is false there (cwi-dis/iotsa#327)
 #include <esp_idf_version.h>
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(4, 0, 0)
 // Jack _thinks_ that soc_caps.h was introduced in version 4.
@@ -20,8 +20,8 @@
 #if SOC_PM_SUPPORT_EXT_WAKEUP
 #define IOTSA_INPUT_CAN_WAKEUP 1
 #endif
-// Check whether this SoC has touch sensors
-#if SOC_TOUCH_SENSOR_NUM > 0
+// Check whether this SoC has touch sensors. ESP-IDF 6 dropped the first macro (cwi-dis/iotsa#327).
+#if SOC_TOUCH_SENSOR_NUM > 0 || SOC_TOUCH_SENSOR_SUPPORTED
 #define IOTSA_INPUT_CAN_TOUCH 1
 #endif
 // Check whether this variant supports the ESP32Encoder library (esp32c3 does not)
