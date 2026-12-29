@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Crash at startup with `IotsaLoggerMod`, depending on the link order (#330)
 - A file upload that is cut off no longer leaves the file open, or half a file on the device (#328)
 - ESP8266: https requests to servers that need the server name (SNI) ran out of memory (#326)
 - Timers survive `millis()` wrapping after 49.7 days of uptime; the mode countdown no longer shows ~4294967 s at expiry (#235)

@@ -49,10 +49,11 @@ IotsaLoggerMod::IotsaLoggerMod(IotsaApplication &_app)
 : IotsaBaseModule(_app, true)
 {
   iotsaOverrideSerial = &iotsaLogPrinter;
-  iotsaOverrideSerial->println("iotsa logger enabled");
 }
 
 void IotsaLoggerMod::setup() {
+  // Not in the constructor: iotsaLogPrinter and Serial may not exist yet then (#330)
+  iotsaOverrideSerial->println("iotsa logger enabled");
   configLoad();
 }
 
