@@ -191,6 +191,10 @@ Touchpad::Touchpad(int _pin, bool _actOnPress, bool _actOnRelease, bool _wake)
 #endif
   threshold(20)
 {
+}
+
+void Touchpad::setup() {
+  // Not in the constructor: since Arduino core 4 touchRead() needs FreeRTOS to be running.
   // Initialize threshold by taking some readings, and assuming two thirds of the minimum reading is a good threshold.
   uint16_t minRead = touchRead(pin);
   for (int i=0; i< 10; i++) {
@@ -200,9 +204,6 @@ Touchpad::Touchpad(int _pin, bool _actOnPress, bool _actOnRelease, bool _wake)
   if (minRead > 20) {
     threshold = minRead*2/3;
   }
-}
-
-void Touchpad::setup() {
   IOTSA_LOG_DEBUG("iotsaInput", "Touchpad: pin %d threshold %d", pin, threshold);
   if (wake) {
     anyWakeOnTouch = true;
