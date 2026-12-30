@@ -407,19 +407,23 @@ class IotsaDevice:
         names = ["normal", "config", "ota", "factoryReset"]
         return names.index(name)
 
-    def modeState(self) -> dict[str, Any]:
-        """Runtime mode state (currentMode / requestedMode / *Timeout).
+    def runmodeApi(self) -> IotsaEndpoint:
+        """The endpoint for the runtime mode and rebooting.
 
-        iotsa >= 3.0 (cwi-dis/iotsa#106) serves this on /api/runmode; older
-        firmware carried it on /api/config. Decide from the advertised module
+        iotsa >= 3.0 (cwi-dis/iotsa#106) has these on /api/runmode; older
+        firmware has them on /api/config. Decide from the advertised module
         list -- not by probing /api/runmode, because a doomed GET there
         destabilises iotsa's one-connection-at-a-time HTTPS server (#218) and
         breaks the /api/config read that follows.
         """
         cfg = self.config.getAll()
         if "runmode" in cfg.get("modules", []):
-            return self.getApi("runmode").getAll()
-        return cfg
+            return self.getApi("runmode")
+        return self.config
+
+    def modeState(self) -> dict[str, Any]:
+        """Runtime mode state (currentMode / requestedMode / *Timeout)"""
+        return self.runmodeApi().getAll()
 
     def gotoMode(
         self, modeName: str, wait: bool = False, verbose: bool = False
@@ -439,10 +443,8 @@ class IotsaDevice:
                     "%s: target already in mode %s" % (sys.argv[0], self.modeName(mode))
                 )
             return
-        self.config.transaction()
-        self.config.set("requestedMode", mode)
         try:
-            self.config.commit()
+            self.runmodeApi().set("requestedMode", mode)
         except UserIntervention as arg:
             if verbose:
                 print("%s: %s" % (sys.argv[0], arg), file=sys.stderr)
@@ -478,8 +480,7 @@ class IotsaDevice:
 
     def reboot(self):
         """Reboot the iotsa device"""
-        assert self.protocolHandler
-        self.protocolHandler.put("config", json={"reboot": True})
+        self.runmodeApi().set("reboot", True)
 
     def _find_espota(self):
         if "ESPOTA" in os.environ:
