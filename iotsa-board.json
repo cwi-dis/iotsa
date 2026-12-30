@@ -212,6 +212,23 @@
       "constraints": "Clone boards run hot; intermittent WiFi drops even with wifiPowerReduction (cwi-dis/iotsa#194). USB-OTG/TinyUSB not implemented.",
       "status": "supported",
       "notes": "BLE confirmed working, including BLE/HPS-only (no WiFi) operation."
+    },
+    "esp32c6devkit": {
+      "pio_board": "esp32-c6-devkitm-1",
+      "fqbn": "esp32:esp32:esp32c6",
+      "family": "esp32",
+      "trait": "_esp32c6_nativeusb",
+      "build_flags": ["-DIOTSA_PIN_LED=8", "-DIOTSA_LED_NEOPIXEL"],
+      "partitions": "min_spiffs.csv",
+      "display_name": "Espressif ESP32-C6-DevKitM-1 (or clone)",
+      "description": "ESP32-C6 devkit, 4 MB flash, through its native USB connector.",
+      "chip": "ESP32-C6 (RISC-V single-core)",
+      "reference": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/",
+      "provenance": "off-the-shelf",
+      "best_example": "sandbox/Infra",
+      "constraints": "Needs Arduino core 3 or newer (iotsa is tested with core 4). All C6 boards get the same default hostname (cwi-dis/iotsa#331).",
+      "status": "experimental",
+      "notes": "Web, HTTPS and BLE server tested; sleep and OTA not yet (cwi-dis/iotsa#327). Status LED: NeoPixel on GPIO8 (confirmed)."
     }
   },
   "aliases": {
@@ -230,6 +247,10 @@
     "vanilla_esp32s3": {
       "target": "esp32s3supermini",
       "description": "iotsa's current default plain ESP32-S3 target."
+    },
+    "vanilla_esp32c6": {
+      "target": "esp32c6devkit",
+      "description": "iotsa's current default plain ESP32-C6 target."
     }
   }
 }

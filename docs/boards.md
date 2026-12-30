@@ -26,6 +26,7 @@ file. Processor/USB-wiring *traits* are one layer down, hand-authored in
 | [`esp32c3devkitlipo_revc`](#esp32c3devkitlipo_revc) | ESP32-C3 (RISC-V single-core) | experimental | ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash. |
 | [`crowpanel128`](#crowpanel128) | ESP32-C3 (RISC-V single-core) | supported | ESP32-C3 with a built-in 1.28" round IPS LCD (GC9A01). |
 | [`esp32s3supermini`](#esp32s3supermini) | ESP32-S3 (Xtensa dual-core) + 2 MB PSRAM | supported | Tiny cheap ESP32-S3 board, native USB-Serial/JTAG, 4 MB flash + 2 MB PSRAM. |
+| [`esp32c6devkit`](#esp32c6devkit) | ESP32-C6 (RISC-V single-core) | experimental | ESP32-C6 devkit, 4 MB flash, through its native USB connector. |
 
 ## Boards
 
@@ -195,6 +196,20 @@ Tiny cheap ESP32-S3 board, native USB-Serial/JTAG, 4 MB flash + 2 MB PSRAM.
 - **Example:** examples/BLEManager
 - **Notes:** BLE confirmed working, including BLE/HPS-only (no WiFi) operation.
 
+### <a id="esp32c6devkit"></a>`esp32c6devkit` — Espressif ESP32-C6-DevKitM-1 (or clone)
+
+ESP32-C6 devkit, 4 MB flash, through its native USB connector.
+
+- **Chip:** ESP32-C6 (RISC-V single-core)
+- **Status:** experimental
+- **PlatformIO board:** `esp32-c6-devkitm-1` · **Arduino FQBN:** `esp32:esp32:esp32c6`
+- **Build:** partitions `min_spiffs.csv`, build flags `-DIOTSA_PIN_LED=8 -DIOTSA_LED_NEOPIXEL`
+- **Provenance:** off-the-shelf
+- **Constraints:** Needs Arduino core 3 or newer (iotsa is tested with core 4). All C6 boards get the same default hostname (cwi-dis/iotsa#331).
+- **Reference:** [https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/)
+- **Example:** sandbox/Infra
+- **Notes:** Web, HTTPS and BLE server tested; sleep and OTA not yet (cwi-dis/iotsa#327). Status LED: NeoPixel on GPIO8 (confirmed).
+
 ## Role aliases
 
 Build targets that mean "whichever real board is iotsa's current default for
@@ -206,4 +221,5 @@ this chip family" -- examples and tests target these, not a concrete board.
 | `vanilla_esp32` | [`esp32thing`](#esp32thing) | iotsa's current default plain ESP32 target. |
 | `vanilla_esp32c3` | [`esp32c3devkit`](#esp32c3devkit) | iotsa's current default plain ESP32-C3 target. |
 | `vanilla_esp32s3` | [`esp32s3supermini`](#esp32s3supermini) | iotsa's current default plain ESP32-S3 target. |
+| `vanilla_esp32c6` | [`esp32c6devkit`](#esp32c6devkit) | iotsa's current default plain ESP32-C6 target. |
 

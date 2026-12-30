@@ -43,10 +43,10 @@ generated from [`iotsa-board.json`](iotsa-board.json).
 | Hardware | Flash / OTA | Status | Notes |
 |---|---|---|---|
 | ESP32 (original, Xtensa) | 4 MB. OTA works with `min_spiffs.csv` (the default for these boards), BLE included. | **Supported** | Tested in CI (esp32thing, canonical -- `vanilla_esp32`, #222). Lolin32 also tracked in CI via `examples/BLEManager` and `sandbox/Infra`. Pico32, ESP32dev also known to work but not continuously tested. Full features: BLE, sleep/wakeup, touch, rotary encoder. |
-| ESP32-C3 (RISC-V) | 4 MB (devkit, supermini): OTA works with `min_spiffs.csv`. LCD board variant has 2 MB and is very tightly constrained. | **Supported** | Tested in CI (esp32-c3-devkitm-1). Limitations: no analog voltage reading, no deep-sleep wakeup, no rotary encoder (no PCNT), no touch. WiFi power reduction defaults on as a hardware workaround. |
+| ESP32-C3 (RISC-V) | 4 MB (devkit, supermini): OTA works with `min_spiffs.csv`. LCD board variant has 2 MB and is very tightly constrained. | **Supported** | Tested in CI (esp32-c3-devkitm-1). Limitations: no analog voltage reading, no deep-sleep wakeup, no rotary encoder (no PCNT), no touch. WiFi power reduction defaults on as a hardware workaround. HTTPS together with BLE runs out of memory after a number of requests, see [HTTPS support](#https-support). |
 | ESP8266 / ESP-12 | 4 MB. OTA works. | **Supported** | Tested in CI (nodemcuv2). Used by the iotsa board. No BLE. HTTPS not recommended, see below. |
 | ESP32-S3 | 4 MB flash + 2 MB embedded PSRAM (SuperMini clone). OTA works with `min_spiffs.csv`. | **Supported** | Tested in CI (esp32s3supermini). BLE confirmed working, including BLE/HPS-only (no WiFi) operation. Native USB via USB-Serial/JTAG (`esp32s3jtag`); USB-OTG/TinyUSB not yet implemented. Cheap SuperMini clone boards can have WiFi-reliability issues (runs hot, drops WiFi intermittently) even with `wifiPowerReduction` enabled — not fully resolved, see #194. |
-| ESP32-C6 | 4 MB. OTA likely works. | **Untested** | RISC-V like C3, adds WiFi 6 and Bluetooth 5.3. Likely similar to C3 — _feedback welcome_. |
+| ESP32-C6 (RISC-V) | 4 MB. OTA not tested yet. | **Experimental** | Built in CI (esp32-c6-devkitm-1, through its native USB). Web, HTTPS and BLE server work; sleep not tested yet. All C6 boards get the same default hostname, see #331. |
 | ESP32-S2 | 4 MB. OTA likely works. | **Untested** | No Bluetooth; BLE-dependent features will not work. _Feedback welcome on what does work._ |
 | ESP32-H2 | — | **Not supported** | No WiFi. Not a viable target. |
 
@@ -103,7 +103,7 @@ self-contained -- so spell out `platform`, `board`, and any `build_flags` /
 ```ini
 [env:quicktest]
 extends = common
-platform = espressif32@7.1.3
+platform = espressif32@9.0.0
 board_build.filesystem = littlefs
 board = esp32-c3-devkitm-1
 build_flags = -DESP32C3 -DWITH_ROUNDLCD_DISPLAY
@@ -226,6 +226,8 @@ After building and flashing your software for the first time you should create a
 These scripts are from before iotsa 3.0 and don't work with it: they call the command line tool by its old name, `iotsaControl`, and send the key and certificate in a format the device no longer accepts (it wants PEM). Until they are rewritten ([#320](https://github.com/cwi-dis/iotsa/issues/320)), paste the PEM key and certificate on the `/config` page in configuration mode.
 
 Note that HTTPS support here refers to iotsa as a server only, HTTPS client support (for the _iotsaButton_ and _iotsaRequest_ modules) is completely independent.
+
+**HTTPS together with BLE on the ESP32-C3 is not recommended.** There is not enough memory for both: after some 20 requests in quick succession, https connections fail for a minute or more. The device recovers without a restart. Use HTTPS without BLE, or a board with more memory (classic ESP32, ESP32-C6). See [#327](https://github.com/cwi-dis/iotsa/issues/327).
 
 **HTTPS on ESP8266 is not recommended.** BearSSL on that chip's limited RAM/CPU has proven unreliable in practice: ordinary API requests can take up to a minute, and the device can crash under the memory/CPU pressure (see [#159](https://github.com/cwi-dis/iotsa/issues/159)). Building with `IOTSA_WITH_HTTPS` on ESP8266 now emits a compile-time `#warning`. Prefer HTTP-only on ESP8266; HTTPS remains solid on ESP32.
 

@@ -13,7 +13,7 @@
 // ESP32-S3 / -C3 have no separate RTC slow/fast memory power domains to turn off
 // -- gate on the chip target directly (the bundled SDK predates the capability
 // macros). Was IOTSA_BATTERY_CAN_RTC_MEM_POWER_DOMAINS, see cwi-dis/iotsa#205.
-#if !defined(CONFIG_IDF_TARGET_ESP32S3) && !defined(CONFIG_IDF_TARGET_ESP32C3)
+#if !defined(CONFIG_IDF_TARGET_ESP32S3) && !defined(CONFIG_IDF_TARGET_ESP32C3) && !defined(CONFIG_IDF_TARGET_ESP32C6)
 #define IOTSA_SLEEP_CAN_RTC_MEM_POWER_DOMAINS 1
 #endif
 // ESP32-C3 has no RTC peripherals power domain either (ESP-IDF 5 doesn't even
