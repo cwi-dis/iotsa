@@ -10,6 +10,12 @@
 
 #ifdef IOTSA_INPUT_CAN_TOUCH
 static void dummyTouchCallback() {}
+
+// The touch thresholds, by pin, in memory that survives deep sleep. When a touch wakes
+// the device the finger is still on the pad, so the threshold can't be determined then.
+// Each is stored twice, the second time inverted: after hibernate this memory holds garbage.
+static RTC_DATA_ATTR uint16_t savedThreshold[SOC_GPIO_PIN_COUNT];
+static RTC_DATA_ATTR uint16_t savedThresholdCheck[SOC_GPIO_PIN_COUNT];
 #endif // IOTSA_INPUT_CAN_TOUCH
 
 static bool anyWakeOnTouch;
@@ -194,15 +200,22 @@ Touchpad::Touchpad(int _pin, bool _actOnPress, bool _actOnRelease, bool _wake)
 }
 
 void Touchpad::setup() {
-  // Not in the constructor: since Arduino core 4 touchRead() needs FreeRTOS to be running.
-  // Initialize threshold by taking some readings, and assuming two thirds of the minimum reading is a good threshold.
-  uint16_t minRead = touchRead(pin);
-  for (int i=0; i< 10; i++) {
-    uint16_t newRead = touchRead(pin);
-    if (newRead < minRead) minRead = newRead;
-  }
-  if (minRead > 20) {
-    threshold = minRead*2/3;
+  if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_TOUCHPAD
+      && savedThreshold[pin] != 0 && savedThresholdCheck[pin] == (uint16_t)~savedThreshold[pin]) {
+    threshold = savedThreshold[pin];
+  } else {
+    // Not in the constructor: since Arduino core 4 touchRead() needs FreeRTOS to be running.
+    // Initialize threshold by taking some readings, and assuming two thirds of the minimum reading is a good threshold.
+    uint16_t minRead = touchRead(pin);
+    for (int i=0; i< 10; i++) {
+      uint16_t newRead = touchRead(pin);
+      if (newRead < minRead) minRead = newRead;
+    }
+    if (minRead > 20) {
+      threshold = minRead*2/3;
+    }
+    savedThreshold[pin] = threshold;
+    savedThresholdCheck[pin] = ~threshold;
   }
   IOTSA_LOG_DEBUG("iotsaInput", "Touchpad: pin %d threshold %d", pin, threshold);
   if (wake) {

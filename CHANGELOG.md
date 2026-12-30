@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Touchpads: no crash on boot with Arduino core versions after 4.0.0; with 4.0.0 itself touch doesn't work, a bug in the core (#337)
+- Touchpads: keep the right threshold when a touch wakes the device from deep sleep (#337)
 - Board `esp32c3lcd` (ESP32-C3 with 0.42" OLED) has 4 MB flash, not 2 MB: OTA works, and its status LED too. Existing devices need USB once
 - Crash at startup with `IotsaLoggerMod`, depending on the link order (#330)
 - A file upload that is cut off no longer leaves the file open, or half a file on the device (#328)
