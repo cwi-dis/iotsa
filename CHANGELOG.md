@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Board `esp32c3lcd` (ESP32-C3 with 0.42" OLED) has 4 MB flash, not 2 MB: OTA works, and its status LED too. Existing devices need USB once
 - Crash at startup with `IotsaLoggerMod`, depending on the link order (#330)
 - A file upload that is cut off no longer leaves the file open, or half a file on the device (#328)
 - ESP8266: https requests to servers that need the server name (SNI) ran out of memory (#326)

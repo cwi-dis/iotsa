@@ -21,7 +21,7 @@ file. Processor/USB-wiring *traits* are one layer down, hand-authored in
 | [`lolin32_oled`](#lolin32_oled) | ESP32 (Xtensa dual-core) | supported | ESP32 with a built-in 0.96" 128x64 SSD1306 wired to GPIO5 (SDA) / GPIO4 (SCL). No LiPo charger. |
 | [`pico32`](#pico32) | ESP32-PICO-D4 (Xtensa dual-core SiP) | supported | Small ESP32-PICO board: enough pins, cheap. No LiPo charger. |
 | [`esp32c3devkit`](#esp32c3devkit) | ESP32-C3 (RISC-V single-core) | supported | Reference ESP32-C3 devkit, external USB-serial chip. |
-| [`esp32c3lcd`](#esp32c3lcd) | ESP32-C3 (RISC-V single-core) | experimental | ESP32-C3 with an attached LCD and only 2 MB flash. |
+| [`esp32c3lcd`](#esp32c3lcd) | ESP32-C3 (RISC-V single-core) | experimental | Tiny ESP32-C3 board with a 72x40 OLED display, native USB-Serial/JTAG, 4 MB flash. |
 | [`esp32c3supermini`](#esp32c3supermini) | ESP32-C3 (RISC-V single-core) | supported | Tiny cheap ESP32-C3 board, native USB-Serial/JTAG, 4 MB flash. |
 | [`esp32c3devkitlipo_revc`](#esp32c3devkitlipo_revc) | ESP32-C3 (RISC-V single-core) | experimental | ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash. |
 | [`crowpanel128`](#crowpanel128) | ESP32-C3 (RISC-V single-core) | supported | ESP32-C3 with a built-in 1.28" round IPS LCD (GC9A01). |
@@ -126,19 +126,19 @@ Reference ESP32-C3 devkit, external USB-serial chip.
 - **Example:** examples/Led (built as vanilla_esp32c3)
 - **Notes:** Canonical vanilla_esp32c3 target for CI.
 
-### <a id="esp32c3lcd"></a>`esp32c3lcd` — ESP32-C3 board with LCD (2 MB)
+### <a id="esp32c3lcd"></a>`esp32c3lcd` — ESP32-C3 0.42" OLED (01Space)
 
-ESP32-C3 with an attached LCD and only 2 MB flash.
+Tiny ESP32-C3 board with a 72x40 OLED display, native USB-Serial/JTAG, 4 MB flash.
 
 - **Chip:** ESP32-C3 (RISC-V single-core)
 - **Status:** experimental
 - **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
-- **Build:** partitions `bare_minimum_2MB.csv`, flash 2MB
+- **Build:** partitions `min_spiffs.csv`, flash 4MB, build flags `-DIOTSA_PIN_LED=2 -DIOTSA_LED_NEOPIXEL`
 - **Provenance:** off-the-shelf; native USB CDC
-- **Constraints:** 2 MB flash: bare_minimum_2MB.csv partitions, extremely tight. Plus all ESP32-C3 limits.
-- **Reference:** —
+- **Constraints:** All ESP32-C3 limits (no PCNT / touch / analog Vbat / deep-sleep wakeup).
+- **Reference:** [https://github.com/01Space/ESP32-C3-0.42LCD](https://github.com/01Space/ESP32-C3-0.42LCD)
 - **Example:** —
-- **Notes:** Barely fits a full-featured app; no iotsa example or downstream user yet. Status LED: none configured yet; which LED (if any) and which pin is still to be confirmed on the hardware (cwi-dis/iotsa#272).
+- **Notes:** Used by RSSyncTool in cwi-dis/cwipc_hardware. Display: SSD1306 on I2C, SDA GPIO5, SCL GPIO6. Status LED: NeoPixel on GPIO2. Was listed as 2 MB until 2026-12-30, by mistake: devices flashed before that have another partition table, and need USB once.
 
 ### <a id="esp32c3supermini"></a>`esp32c3supermini` — ESP32-C3 SuperMini (clone)
 
