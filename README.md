@@ -43,7 +43,7 @@ generated from [`iotsa-board.json`](iotsa-board.json).
 | Hardware | Flash / OTA | Status | Notes |
 |---|---|---|---|
 | ESP32 (original, Xtensa) | 4 MB. OTA works with `min_spiffs.csv` (the default for these boards), BLE included. | **Supported** | Tested in CI (esp32thing, canonical -- `vanilla_esp32`, #222). Lolin32 also tracked in CI via `examples/BLEManager` and `sandbox/Infra`. Pico32, ESP32dev also known to work but not continuously tested. Full features: BLE, sleep/wakeup, touch, rotary encoder. |
-| ESP32-C3 (RISC-V) | 4 MB. OTA works with `min_spiffs.csv`. | **Supported** | Tested in CI (esp32-c3-devkitm-1). Limitations: no analog voltage reading, no deep-sleep wakeup, no rotary encoder (no PCNT), no touch. WiFi power reduction defaults on as a hardware workaround. HTTPS together with BLE runs out of memory after a number of requests, see [HTTPS support](#https-support). |
+| ESP32-C3 (RISC-V) | 4 MB. OTA works with `min_spiffs.csv`. | **Supported** | Tested in CI (esp32-c3-devkitm-1). Limitations: no analog voltage reading, no waking from sleep with a button (a timer works), no rotary encoder (no PCNT), no touch. WiFi power reduction defaults on as a hardware workaround. HTTPS together with BLE runs out of memory after a number of requests, see [HTTPS support](#https-support). |
 | ESP8266 / ESP-12 | 4 MB. OTA works. | **Supported** | Tested in CI (nodemcuv2). Used by the iotsa board. No BLE. HTTPS not recommended, see below. |
 | ESP32-S3 | 4 MB flash + 2 MB embedded PSRAM (SuperMini clone). OTA works with `min_spiffs.csv`. | **Supported** | Tested in CI (esp32s3supermini). BLE confirmed working, including BLE/HPS-only (no WiFi) operation. Native USB via USB-Serial/JTAG (`esp32s3jtag`); USB-OTG/TinyUSB not yet implemented. Cheap SuperMini clone boards can have WiFi-reliability issues (runs hot, drops WiFi intermittently) even with `wifiPowerReduction` enabled — not fully resolved, see #194. |
 | ESP32-C6 (RISC-V) | 4 MB. OTA not tested yet. | **Experimental** | Built in CI (esp32-c6-devkitm-1, through its native USB). Web, HTTPS and BLE server work; sleep not tested yet. All C6 boards get the same default hostname, see #331. |
@@ -223,7 +223,21 @@ After building and flashing your software for the first time you should create a
 - `extras/make-csr-step{1,2,3}.sh` these create a key and self-signed or CA-signed certificate that can be uploaded to the iotsa device using `iotsa`.
 - `extras/make-igor-signed-cert.sh` creates a key and certificate signed by your [Igor](https://github.com/cwi-dis/igor) CA and uploads it to your device.
 
-These scripts are from before iotsa 3.0 and don't work with it: they call the command line tool by its old name, `iotsaControl`, and send the key and certificate in a format the device no longer accepts (it wants PEM). Until they are rewritten ([#320](https://github.com/cwi-dis/iotsa/issues/320)), paste the PEM key and certificate on the `/config` page in configuration mode.
+These scripts are from before iotsa 3.0 and don't work with it: they call the command line tool by its old name, `iotsaControl`, and send the key and certificate in a format the device no longer accepts (it wants PEM). Until they are rewritten ([#320](https://github.com/cwi-dis/iotsa/issues/320)), make a self-signed certificate with `openssl`:
+
+```
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=yourdevicename.local -addext "subjectAltName=DNS:yourdevicename.local" -keyout key8.pem -out cert.pem
+openssl rsa -in key8.pem -traditional -out key.pem
+```
+
+The second command is needed because the device only accepts a key that starts with `BEGIN RSA PRIVATE KEY`, and current versions of `openssl` make a different format. Then install both, and reboot the device to start using them:
+
+```
+iotsa --target yourdevicename.local --noverify configWait certificate key.pem cert.pem
+iotsa --target yourdevicename.local --noverify reboot
+```
+
+Or paste the contents of `key.pem` and `cert.pem` on the `/config` page in configuration mode.
 
 Note that HTTPS support here refers to iotsa as a server only, HTTPS client support (for the _iotsaButton_ and _iotsaRequest_ modules) is completely independent.
 
@@ -279,7 +293,7 @@ Over-the-air programming is on by default (when WiFi is). <http://yourdevicename
 
 - _For PlatformIO, using iotsa_:
 	- Build using `platformio run` or the platformio IDE integration commands.
-	- `iotsa --target yourdevicename.local otaWait ota ./.pio/build/nodemcuv2/firmware.bin`
+	- `iotsa --target yourdevicename.local otaWait ota .pio/build/<env>/firmware.bin`, where `<env>` is the name of the `[env:...]` section you built, for example `HelloIotsa-example-esp32thing`.
 	- Power cycle the device when _iotsa_ asks you to do so.
 	
 ## General design philosophy
@@ -941,6 +955,13 @@ This program is intended to take a few measurements per day over long periods of
 Read current ambient light level (RGB and White, color temperature) using a VEML6040 sensor.
 Can be used to calibrate RGB, RGBW and RGBWW led strips.
 
+### [iotsaResponseTime](http://github.com/cwi-dis/iotsaResponseTime)
+
+![build-platformio](https://github.com/cwi-dis/iotsaResponseTime/workflows/build-platformio/badge.svg)
+![build-arduino](https://github.com/cwi-dis/iotsaResponseTime/workflows/build-arduino/badge.svg)
+
+Measures response times: sends a digital signal and measures how long it takes until another digital signal responds.
+
 
 ## hardware
 
@@ -972,7 +993,7 @@ The 3D-printable case for a iotsa board is also available at Thingiverse: <http:
 
 ## Creating a new release
 
-Notes to self, mainly, on creating a new release:
+Notes to self, mainly, on creating a new release. An alpha release (`3.0a16`, for example) is tagged on `develop`, updates the version numbers too, but leaves its changes under `[Unreleased]` in `CHANGELOG.md`.
 
 - Cleanup `CHANGELOG.md`.
 - Update version number in `library.properties` and `library.json`.
@@ -986,7 +1007,7 @@ Notes to self, mainly, on creating a new release:
 - Update `CHANGELOG.md` with version number and date.
 - Commit, Push
 - If a real version: merge into `master` and tag on master (otherwise tag on `develop`)
-- This should trigger the release build via GitHub Actions.
+- The tag starts the release build via GitHub Actions. When iotsa's own build is green, that also starts a build of lissabon and the iotsa applications against the tag. Check those too.
 - After a real release:
 	- Update `CHANGELOG.md` again on `develop`.
 	- Ensure release is available on platformIO library registry.

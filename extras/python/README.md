@@ -49,10 +49,10 @@ Parameters are `name=value`. Values are auto-coerced: `true`/`false` become `1`/
 
 ```sh
 iotsa -t yourdevice.local wifiInfo
-iotsa -t yourdevice.local wifiConfig ssid=mynetwork ssidpw=mypassword
+iotsa -t yourdevice.local configWait wifiConfig ssid=mynetwork ssidPassword=mypassword
 ```
 
-WiFi config requires the device to be in configuration or private WiFi mode first.
+Changing the WiFi network needs configuration mode, which `configWait` asks for (you may need to power-cycle the device).
 
 ### OTA firmware update
 
@@ -82,12 +82,13 @@ iotsa -t yourdevice.local factoryReset
 ### DFU (wired USB/serial) programming
 
 ```sh
-iotsa dfuMode
-iotsa dfuLoad path/to/firmware.bin
-iotsa dfuClear
+iotsa dfu ports
+iotsa dfu info
+iotsa dfu flash path/to/firmware.bin
+iotsa dfu clear
 ```
 
-DFU commands operate on a locally connected device, no `--target` needed.
+DFU commands operate on a locally connected device, no `--target` needed. `flash` writes the application only (so the device must already have a bootloader and partition table), `clear` erases the whole flash. `iotsa dfu help` lists all subcommands.
 
 ## Authentication
 

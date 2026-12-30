@@ -102,3 +102,23 @@ The building blocks sit beside the layers: `IotsaApiContext` and `IotsaWebContex
 ([#309](https://github.com/cwi-dis/iotsa/issues/309)), `iotsaConfigFile.h`,
 `iotsaLog.h`, `IotsaDeadline` ([#235](https://github.com/cwi-dis/iotsa/issues/235)),
 `IotsaRequest`.
+
+## Checking an application's modules
+
+What to look at when you review the modules of an application built on iotsa:
+
+- Do the web page and the API have the same fields, with the same names and the same
+  persistence (`Transient`, `Saved`, `SavedInConfigMode`)?
+- Is every setting that can be changed also saved and loaded
+  (`configSave()`/`configLoad()`), and can every saved setting be changed without
+  flashing?
+- Would a module that only has a web page be useful through the API?
+- Are strings from outside encoded with `htmlEncode()` where the module writes HTML
+  itself?
+- Is ArduinoJson used the version 7 way (`JsonObject obj = x.as<JsonObject>()`, without
+  `&`)?
+- Is code that needs WiFi inside `#ifdef IOTSA_WITH_WIFI`, so that a build with only BLE
+  works ([#105](https://github.com/cwi-dis/iotsa/issues/105))?
+- Is time read with the standard functions (`time()`, `localtime()`, `strftime()`)
+  instead of `ntpMod.localHours()` and friends? `rtcMod.isoTime()` is UTC,
+  `ntpMod.isoTime()` is local time.

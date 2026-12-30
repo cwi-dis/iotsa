@@ -121,7 +121,7 @@ Reference ESP32-C3 devkit, external USB-serial chip.
 - **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
 - **Build:** partitions `min_spiffs.csv`, build flags `-DIOTSA_PIN_LED=8 -DIOTSA_LED_NEOPIXEL`
 - **Provenance:** off-the-shelf
-- **Constraints:** No PCNT (no rotary encoder), no touch, no analog voltage reading, no deep-sleep wakeup. Reduced WiFi TX power defaults on.
+- **Constraints:** No PCNT (no rotary encoder), no touch, no analog voltage reading, no waking from sleep with a button (a timer works). Reduced WiFi TX power defaults on.
 - **Reference:** [https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/hw-reference/esp32c3/user-guide-devkitm-1.html](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/hw-reference/esp32c3/user-guide-devkitm-1.html)
 - **Example:** examples/Led (built as vanilla_esp32c3)
 - **Notes:** Canonical vanilla_esp32c3 target for CI.
@@ -135,7 +135,7 @@ Tiny ESP32-C3 board with a 72x40 OLED display, native USB-Serial/JTAG, 4 MB flas
 - **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
 - **Build:** partitions `min_spiffs.csv`, flash 4MB, build flags `-DIOTSA_PIN_LED=2 -DIOTSA_LED_NEOPIXEL`
 - **Provenance:** off-the-shelf; native USB CDC
-- **Constraints:** All ESP32-C3 limits (no PCNT / touch / analog Vbat / deep-sleep wakeup).
+- **Constraints:** All ESP32-C3 limits (no PCNT / touch / analog Vbat / waking with a button).
 - **Reference:** [https://github.com/01Space/ESP32-C3-0.42LCD](https://github.com/01Space/ESP32-C3-0.42LCD)
 - **Example:** —
 - **Notes:** Used by RSSyncTool in cwi-dis/cwipc_hardware. Display: SSD1306 on I2C, SDA GPIO5, SCL GPIO6. Status LED: NeoPixel on GPIO2. Was listed as 2 MB until 2026-12-30, by mistake: devices flashed before that have another partition table, and need USB once.
@@ -149,7 +149,7 @@ Tiny cheap ESP32-C3 board, native USB-Serial/JTAG, 4 MB flash.
 - **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
 - **Build:** partitions `min_spiffs.csv`, flash 4MB, build flags `-DIOTSA_PIN_LED=8 -DIOTSA_LED_ACTIVE_LOW`
 - **Provenance:** off-the-shelf clone
-- **Constraints:** All ESP32-C3 limits (no PCNT / touch / analog Vbat / deep-sleep wakeup).
+- **Constraints:** All ESP32-C3 limits (no PCNT / touch / analog Vbat / waking with a button).
 - **Reference:** [https://www.espboards.dev/esp32/esp32-c3-super-mini/](https://www.espboards.dev/esp32/esp32-c3-super-mini/)
 - **Example:** examples/Blink
 - **Notes:** The in-progress P1-port-powered iotsaSmartMeter build targets this (cwi-dis/iotsaSmartMeter#1). Status LED: plain blue LED on GPIO8, active-low (confirmed on blecontrol, cwi-dis/iotsa#272); rather dim next to the red power LED. A variant with a NeoPixel reportedly exists but has not been seen.
@@ -163,7 +163,7 @@ ESP32-C3 with LiPo charger and connector, native USB-Serial/JTAG, 4 MB flash.
 - **PlatformIO board:** `esp32-c3-devkitm-1` · **Arduino FQBN:** `—`
 - **Build:** partitions `min_spiffs.csv`, flash 4MB, build flags `-DIOTSA_PIN_LED=8 -DIOTSA_LED_ACTIVE_LOW`
 - **Provenance:** off-the-shelf
-- **Constraints:** All ESP32-C3 limits (no PCNT / touch / deep-sleep wakeup).
+- **Constraints:** All ESP32-C3 limits (no PCNT / touch / waking with a button).
 - **Reference:** [https://github.com/OLIMEX/ESP32-C3-DevKit-Lipo](https://github.com/OLIMEX/ESP32-C3-DevKit-Lipo)
 - **Example:** —
 - **Notes:** Being compared with lolin32. Voltage sensing needs solder jumpers closed: BAT_PWR_E1 and BAT_SENS_E1 for the battery, PWR_SENS_E1 for USB power. Rev C has the battery on GPIO5, which is on ADC2 and can't be read (ESP32-C3 hardware erratum, the Espressif driver refuses ADC2): also link IO5 to IO4 (neighbouring header pins 8 and 7) and use GPIO4 as the battery pin. USB power is on GPIO1. Rev D swaps GPIO1 and GPIO5, so it needs its own entry. GPIO2, GPIO8 and GPIO9 are strapping pins. Status LED: plain green LED on GPIO8, active-low (from the schematic).

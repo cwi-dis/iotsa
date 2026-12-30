@@ -18,7 +18,7 @@ Key modules:
 - Network protocols: `IotsaApiRestMod` (REST/HTTP), `IotsaApiCoapMod` (CoAP), `IotsaApiHpsMod` (BLE/HPS)
 - BLE: `IotsaBLEServerMod` (device as peripheral), `IotsaBLEClientMod` (device as central — generic
   scan/connect infrastructure, intended as a base class for app-specific modules; see
-  `docs/module-interface-status.md` known issue 6)
+  `docs/architecture.md`, "Outbound commands")
 - Hardware: `IotsaLedMod`, `IotsaButtonMod`, `IotsaInputMod`, `IotsaBatteryMod`
 - Services: `IotsaOtaMod`, `IotsaNtpMod`, `IotsaRtcMod`, `IotsaLoggerMod`, `IotsaFilesMod`
 
@@ -127,11 +127,10 @@ committed generated file is stale.
 
 On push of a tag (releases, including alphas and betas), it dispatches rebuild events to all downstream iotsa application repos. A push to `develop` doesn't: it only builds the minimal tier (#216).
 
-## Module interface status
+## Architecture document
 
-A detailed analysis of which interfaces (web UI, REST, BLE) each module exposes, known
-inconsistencies, and what to check in sibling repos is in
-[`docs/module-interface-status.md`](docs/module-interface-status.md).
+[`docs/architecture.md`](docs/architecture.md) describes the parts of iotsa and their
+layers, and has the checklist for reviewing the modules of an application repo.
 
 ## Branch strategy
 

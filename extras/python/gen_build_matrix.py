@@ -9,7 +9,7 @@ and sandbox/*/iotsa-build.json). Turns these into:
   - a GitHub Actions matrix, per CI backend (--format=github-matrix --backend=...)
   - a standalone platformio.ini for a single entry (--format=standalone-ini --dir=...)
 
-See docs/module-interface-status.md and the #156/#222 discussions for background.
+See the #156/#222 discussions for background.
 """
 import argparse
 import datetime
