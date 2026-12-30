@@ -125,7 +125,7 @@ committed generated file is stale.
 
 `.github/workflows/build-platformio.yml` builds all examples on three boards (iotsa_v4, esp32thing, esp32c3devkit) and uploads firmware binaries as artifacts.
 
-On push to `develop` or a version tag, it dispatches rebuild events to all downstream iotsa application repos.
+On push of a tag (releases, including alphas and betas), it dispatches rebuild events to all downstream iotsa application repos. A push to `develop` doesn't: it only builds the minimal tier (#216).
 
 ## Module interface status
 
